@@ -1,0 +1,59 @@
+# Redline: developer handoff
+
+Redline is an AI contract-review tool. It scans a contract for 14 common traps, gives it a risk score from 12 to 99, and suggests safe rewrites. The rewrites stay locked until the user pays. Tila is the chat assistant on the site.
+
+- Live site: https://redline-mpr16m.v2.appdeploy.ai (hosted on AppDeploy, app id `redline-mpr16m`)
+- Repository: `theblueprintvip/fleetdeck`, branch `claude/redline-sms-email-pwa-kkdh5o`, folder `redline/`
+
+## What's in this folder
+
+| Path | What it is |
+|---|---|
+| `index.html` | The whole website (a PWA), written in plain HTML, CSS and JS. PDFs are read in the browser with pdf.js. The 14-trap scan engine runs on the user's device. |
+| `public/` | PWA `manifest.json`, the service worker `sw.js`, and `resources/` (logo and Tila images) |
+| `appdeploy/backend/` | The live backend (TypeScript, `@appdeploy/sdk`). `index.ts` is the routes, `engine.ts` the scan engine, `kb.ts` the knowledge base (traps and 195 countries), `billing.ts` the Stripe integration. |
+| `appdeploy/src/` | Frontend extras for AppDeploy: `cloud.js` (sign-in, saved scans, wallet), plus the manifest and service worker |
+| `appdeploy/patches/` | Scripts that turn the root `index.html` into the deployed version (`apply.py`, `apply2.py`) by adding the cloud UI, onboarding and billing UI |
+| `api/` | Vercel-style serverless handlers for the SMS (Twilio) and email (SendGrid Inbound Parse) channels. Not deployed yet. |
+| `extension/` | Chrome extension, Manifest V3: shows a "Redline this" button on pages, runs the review in a side panel, adds buttons to PDFs in Gmail, and opens the contract in Redline |
+| `store/` | Chrome Web Store package: the zip, `LISTING.md` (store listing copy), the privacy policy, screenshots and promo tiles |
+| `mcp-server/` | Python MCP server that exposes the same engine to Claude (see its README) |
+| `scripts/build-kb.mjs` | Builds the knowledge base |
+| `test/` | Node tests for the scan engine (`npm test`) |
+
+## Backend routes (AppDeploy)
+
+- `GET /api/_healthcheck`
+- `POST /api/analyze`
+- `POST /api/counter-offer`
+- `GET /api/me`, `PUT /api/me`
+- `GET /api/scans`, `DELETE /api/scans/:id`, `POST /api/scans/:id/unlock`
+- `GET /api/library`, `GET /api/wallet`
+- `GET /api/billing`
+- `POST /api/billing/checkout`, `POST /api/billing/confirm`, `POST /api/billing/portal`
+
+## Secrets
+
+Never commit secrets. On AppDeploy they are stored as app secrets.
+
+- `STRIPE_SECRET_KEY`: **not set yet.** Without it, payments and the rewrite unlock are switched off. `billing.ts` checks whether the key is present.
+- The SMS and email channels need the variables listed in `.env.example`: Twilio, SendGrid, `INBOUND_PARSE_KEY` and `PUBLIC_URL`.
+
+## Run locally
+
+```
+npm install
+npm test            # engine tests (7 passing)
+npx serve .         # static preview of index.html
+```
+
+The deployed backend runs only on AppDeploy. For the latest live source (including the logo and Tila changes), download the snapshot from the AppDeploy dashboard (dashboard.appdeploy.ai).
+
+## Still to do
+
+1. Add `STRIPE_SECRET_KEY` so checkout and the rewrite unlock work.
+2. Replace placeholders: the SMS number, the inbound email address and the lawyer referral link.
+3. Deploy `api/sms.js` and `api/email.js`, then point the Twilio and SendGrid webhooks at them.
+4. The PWA icon (`redline_logo_transparent.png` in the manifest) is missing. Add a square icon at 192 and 512 px.
+5. Publish the extension: upload `store/redline-extension-0.1.0.zip` in the Chrome Web Store dashboard and paste in the copy from `store/LISTING.md`.
+6. Have a lawyer review the legal content in `kb.ts` and the Tila answers before launch.
