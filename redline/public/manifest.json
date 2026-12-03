@@ -12,8 +12,9 @@
   "theme_color": "#14171B",
   "categories": ["business", "productivity", "utilities"],
   "icons": [
-    { "src": "/redline_logo_transparent.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/redline_logo_transparent.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    { "src": "/icons/redline-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/redline-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
     { "name": "Scan with Redline", "short_name": "Scan", "url": "/?action=scan&source=shortcut" },

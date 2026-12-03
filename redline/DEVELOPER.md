@@ -54,6 +54,6 @@ The deployed backend runs only on AppDeploy. For the latest live source (includi
 1. Add `STRIPE_SECRET_KEY` so checkout and the rewrite unlock work.
 2. Replace placeholders: the SMS number, the inbound email address and the lawyer referral link.
 3. Deploy `api/sms.js` and `api/email.js`, then point the Twilio and SendGrid webhooks at them.
-4. The PWA icon (`redline_logo_transparent.png` in the manifest) is missing. Add a square icon at 192 and 512 px.
+4. App icons (gold nib with the red line) are in `public/icons/`, and the manifest, favicon and service worker already point to them. Upload them to AppDeploy so the live site uses them too.
 5. Publish the extension: upload `store/redline-extension-0.1.0.zip` in the Chrome Web Store dashboard and paste in the copy from `store/LISTING.md`.
 6. Have a lawyer review the legal content in `kb.ts` and the Tila answers before launch.

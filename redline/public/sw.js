@@ -4,7 +4,7 @@ const SHELL = [
   '/',
   '/manifest.json',
   '/tila_final_sparkle_brown_eyes.png',
-  '/redline_logo_transparent.png',
+  '/icons/redline-icon-192.png',
 ];
 const SHARE_CACHE = 'redline-share';
 
