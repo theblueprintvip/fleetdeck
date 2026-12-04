@@ -32,6 +32,10 @@ Redline is an AI contract-review tool. It scans a contract for 14 common traps, 
 - `GET /api/billing`
 - `POST /api/billing/checkout`, `POST /api/billing/confirm`, `POST /api/billing/portal`
 
+## Pricing
+
+Free (unlimited scans plus 1 full review per calendar month), Single review $9, Pro $12/month billed yearly ($144) or $19 month to month. Products live in `appdeploy/backend/billing.ts`; the monthly free review is tracked in the `free_reviews` table (one row per account per month) and spent before any paid credit in `POST /api/scans/:id/unlock`. Plan cards are in `appdeploy/patches/apply2.py`, plan copy in 10 languages in `appdeploy/patches/billing-ui.js`.
+
 ## Secrets
 
 Never commit secrets. On AppDeploy they are stored as app secrets.
@@ -52,8 +56,9 @@ The deployed backend runs only on AppDeploy. For the latest live source (includi
 ## Still to do
 
 1. Add `STRIPE_SECRET_KEY` so checkout and the rewrite unlock work.
-2. Replace placeholders: the SMS number, the inbound email address and the lawyer referral link.
-3. Deploy `api/sms.js` and `api/email.js`, then point the Twilio and SendGrid webhooks at them.
-4. App icons (gold nib with the red line) are in `public/icons/`, and the manifest, favicon and service worker already point to them. Upload them to AppDeploy so the live site uses them too.
-5. Publish the extension: upload `store/redline-extension-0.1.0.zip` in the Chrome Web Store dashboard and paste in the copy from `store/LISTING.md`.
-6. Have a lawyer review the legal content in `kb.ts` and the Tila answers before launch.
+2. Deploy the new pricing (backend and plan cards) to the live site; it is in the code but not live yet.
+3. Replace placeholders: the SMS number, the inbound email address and the lawyer referral link.
+4. Deploy `api/sms.js` and `api/email.js`, then point the Twilio and SendGrid webhooks at them.
+5. App icons (gold nib with the red line) are in `public/icons/`, and the manifest, favicon and service worker already point to them. Upload them to AppDeploy so the live site uses them too.
+6. Publish the extension: upload `store/redline-extension-0.1.0.zip` in the Chrome Web Store dashboard and paste in the copy from `store/LISTING.md`.
+7. Have a lawyer review the legal content in `kb.ts` and the Tila answers before launch.

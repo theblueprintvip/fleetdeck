@@ -4,8 +4,6 @@ import { db, increment, secrets } from '@appdeploy/sdk';
 
 export const PRODUCTS = {
   single: { name: 'Redline full review', amount: 900, credits: 1, interval: null, label: 'Single review' },
-  pack3: { name: 'Redline 3-Pack', amount: 1900, credits: 3, interval: null, label: '3-Pack' },
-  pack10: { name: 'Redline 10-Pack', amount: 3900, credits: 10, interval: null, label: '10-Pack' },
   pro_month: { name: 'Redline Pro', amount: 1900, credits: 0, interval: 'month', label: 'Pro monthly' },
   pro_year: { name: 'Redline Pro', amount: 14400, credits: 0, interval: 'year', label: 'Pro yearly' },
 } as const;
@@ -139,6 +137,20 @@ export async function confirmCheckout(key: string, uh: string, sessionId: string
     await db.tx.update('entitlements', [{ id: uh, record }], { patch: true });
   }
   return { applied: true, product, ent: await getEntitlement(uh) };
+}
+
+// One free full review per calendar month (UTC) for every signed-in account.
+// The row id is unique per account and month, so a second claim in the same month fails.
+export const freeMonth = () => new Date().toISOString().slice(0, 7);
+
+export async function freeReviewLeft(uh: string): Promise<number> {
+  const [used] = await db.get<{ id: string }>('free_reviews', [`${uh}:${freeMonth()}`], { consistent: true });
+  return used ? 0 : 1;
+}
+
+export async function spendFreeReview(uh: string, scanId: string): Promise<boolean> {
+  const [fresh] = await db.tx.add('free_reviews', [{ id: `${uh}:${freeMonth()}`, uh, scan_id: scanId, at: new Date().toISOString() }]);
+  return fresh !== null;
 }
 
 // Spends one credit, guarded so two tabs cannot spend the same credit twice.

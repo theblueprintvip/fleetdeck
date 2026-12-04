@@ -12,7 +12,7 @@ import {
   counterOfferPrompt,
 } from './engine';
 import type { RawReview, Review, Finding, KeyDate } from './engine';
-import { PRODUCTS, stripeKey, getEntitlement, isPro, createCheckout, confirmCheckout, spendCredit, portalUrl, productList } from './billing';
+import { PRODUCTS, stripeKey, getEntitlement, isPro, createCheckout, confirmCheckout, spendCredit, spendFreeReview, freeReviewLeft, portalUrl, productList } from './billing';
 import type { ProductKey } from './billing';
 
 const ANON_DAILY = 8;
@@ -251,14 +251,15 @@ export const handler = router({
     return json({ scans: items });
   }],
 
-  // Unlock a saved review: free for Pro, otherwise spends one credit.
+  // Unlock a saved review: free for Pro, then the month's free review, then one paid credit.
   'POST /api/scans/:id/unlock': [requireAuth(), async (ctx) => {
     const table = scansTable(ctx.user!.userId);
     const [scan] = await db.get<Record<string, unknown> & { unlocked?: boolean }>(table, [ctx.params.id], { consistent: true });
     if (!scan) return error('Not found', 404);
     const acc = await access(ctx.user!.userId);
     if (!scan.unlocked && acc.paywall && !acc.pro) {
-      if (!(await spendCredit(hash(ctx.user!.userId)))) return error('no_credits', 402);
+      const uh = hash(ctx.user!.userId);
+      if (!(await spendFreeReview(uh, ctx.params.id)) && !(await spendCredit(uh))) return error('no_credits', 402);
       await db.tx.update(table, [{ id: ctx.params.id, record: { unlocked: true } }], { patch: true });
     }
     return json({ ...scan, unlocked: true, locked: false, scan_id: ctx.params.id, signed_in: true });
@@ -267,7 +268,8 @@ export const handler = router({
   'GET /api/billing': [async (ctx) => {
     const user = await auth.getUser(ctx.event);
     const acc = await access(user ? user.userId : null);
-    return json({ paywall: acc.paywall, pro: acc.paywall ? acc.pro : false, credits: acc.credits, can_manage: !!acc.customer, products: productList() });
+    const free_left = acc.paywall && user && !acc.pro ? await freeReviewLeft(hash(user.userId)) : 0;
+    return json({ paywall: acc.paywall, pro: acc.paywall ? acc.pro : false, credits: acc.credits, free_left, can_manage: !!acc.customer, products: productList() });
   }],
 
   'POST /api/billing/checkout': [requireAuth(), async (ctx) => {

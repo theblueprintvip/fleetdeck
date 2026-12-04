@@ -9,7 +9,7 @@ PLANS = '''          <p class="note" id="planNote" hidden></p>
             <div class="card plan">
               <h3>Free</h3>
               <div class="price">$0</div>
-              <ul><li>Risk score and every flag</li><li>Plain-English explanations</li><li>The first safe rewrite</li><li>Deadline timeline</li></ul>
+              <ul><li>Unlimited scans: risk score and every flag</li><li>Plain-English explanations</li><li>One full review a month, every rewrite unlocked</li><li>Deadline timeline</li></ul>
               <a class="btn ghost" href="#scan">Start scanning</a>
             </div>
             <div class="card plan">
@@ -18,24 +18,12 @@ PLANS = '''          <p class="note" id="planNote" hidden></p>
               <ul><li>Every safe rewrite</li><li>Counter-offer email</li><li>Saved with deadline tracking</li></ul>
               <button class="btn ghost" type="button" data-buy="single">Buy one review</button>
             </div>
-            <div class="card plan">
-              <h3>3-Pack</h3>
-              <div class="price">$19<small> $6.33 each</small></div>
-              <ul><li>Three full reviews</li><li>A lease, an offer and a deal</li><li>Never expire</li></ul>
-              <button class="btn" type="button" data-buy="pack3">Get 3-Pack</button>
-            </div>
-            <div class="card plan">
-              <h3>10-Pack</h3>
-              <div class="price">$39<small> $3.90 each</small></div>
-              <ul><li>Ten full reviews</li><li>For agents, managers and freelancers</li><li>Never expire</li></ul>
-              <button class="btn ghost" type="button" data-buy="pack10">Get 10-Pack</button>
-            </div>
             <div class="card plan pro">
               <h3>Pro</h3>
-              <div class="price">$19<small> /month</small></div>
-              <ul><li>Unlimited full reviews</li><li>Unlimited counter-offers</li><li>Contract wallet for every deadline</li><li>Or $144 a year (save 37%)</li></ul>
-              <button class="btn light" type="button" data-buy="pro_year">Go Pro yearly</button>
-              <button class="btn ghost" type="button" data-buy="pro_month" style="color:var(--paper);border-color:#3A3F45">Monthly</button>
+              <div class="price">$12<small> /month, billed yearly</small></div>
+              <ul><li>Unlimited full reviews</li><li>Unlimited counter-offers</li><li>Contract wallet for every deadline</li><li>Or $19 month to month</li></ul>
+              <button class="btn light" type="button" data-buy="pro_year">Go Pro yearly ($144)</button>
+              <button class="btn ghost" type="button" data-buy="pro_month" style="color:var(--paper);border-color:#3A3F45">Monthly, $19</button>
             </div>
           </div>'''
 
