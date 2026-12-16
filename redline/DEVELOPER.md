@@ -71,6 +71,16 @@ Besides flagging risky clauses, every scan checks a whole contract (280+ charact
 
 The home page also has an Example section (`#example`) and a "Why not just paste it into ChatGPT or Claude?" section (`#why`). Keep every claim there true to what the product does.
 
+## Deal Lab
+
+`deal-lab.js` (beside `index.html`, loaded before the main script) shows what a deal really pays: payouts to a team, a tax set-aside, savings, and a verdict (Get it reviewed, Negotiate, Not enough to judge yet, Looks solid) that combines the money with the contract scan. It appears in `<section id="deal">` only when the contract names a dollar amount or is a creator, athlete or booking deal, with a "See what this deal pays" button under the result.
+
+- Redline sends it each result with the `redline:result` event (`DealLab.fromScan` for the quick scan, `DealLab.fromReview` for the full AI review), including missing protections. A missing way out, payment terms or liability cap means Negotiate.
+- Free: the breakdown and the verdict. A clean copy or Pro: the asking price and the counter message. The counter shows the asking price, never the user's minimum or savings.
+- Nothing is sent to a server; inputs stay in the browser under `redline.deal`.
+- Tests: `test/deal-lab.test.js`. Before launch, a tax professional should review the 30% tax default, and a lawyer the verdicts, counter message and student-athlete note.
+- Deploy `deal-lab.js` alongside `index.html` on AppDeploy.
+
 ## Still to do
 
 1. Add `STRIPE_SECRET_KEY` so checkout and the rewrite unlock work.

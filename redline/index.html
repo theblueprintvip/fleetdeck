@@ -149,6 +149,49 @@
     body.printing #result .actions,body.printing #result .counter{display:none}
   }
 
+  /* Deal Lab */
+  #deal *{min-width:0}
+  .dl-grid{display:grid;gap:24px;grid-template-columns:minmax(0,1fr);align-items:start}
+  @media(min-width:1000px){.dl-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+  .dl-card{background:var(--paper);color:var(--ink);border-radius:32px;padding:24px}
+  @media(min-width:640px){.dl-card{padding:32px}}
+  .dl-card h3{margin:0;font:600 24px/1.2 var(--serif)}
+  .dl-card h4{margin:24px 0 8px;font:600 16px/1.3 var(--sans)}
+  .dl-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .dl-two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));margin-top:16px}
+  .dl-card label{display:block;font-size:14px;font-weight:500}
+  .dl-card label small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+  .dl-card input:not([type=checkbox]),.dl-card select,.dl-card textarea{display:block;width:100%;min-height:48px;margin-top:6px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);padding:10px 14px;font:16px/1.4 var(--sans)}
+  .dl-pay{background:#fff;border-radius:18px;padding:14px;margin-top:10px;display:grid;gap:10px;grid-template-columns:1fr 1fr}
+  .dl-pay label{font-size:13px}
+  .dl-x{grid-column:1/-1;justify-self:start;background:none;border:0;color:var(--red-text);font:600 14px var(--sans);min-height:44px;padding:0;cursor:pointer}
+  .dl-check{display:flex!important;gap:12px;align-items:center;margin-top:16px;min-height:44px}
+  .dl-check input{width:22px;height:22px;accent-color:var(--ink);flex:none}
+  .dl-verdict{border-radius:24px;padding:20px;color:#fff}
+  .dl-verdict b{display:block;font:600 32px/1.1 var(--serif)}
+  .dl-verdict span{display:block;margin-top:8px;font-size:15px;line-height:1.45}
+  .is-review{background:#B02F1C}.is-negotiate{background:var(--gold);color:var(--ink)!important}.is-solid{background:#2F6B4F}.is-incomplete{background:#494D53}
+  .dl-big{font:600 56px/1 var(--serif);margin:24px 0 6px;overflow-wrap:anywhere}
+  .dl-bar{display:flex;height:18px;border-radius:9px;overflow:hidden;margin:18px 0 6px;background:var(--line)}
+  .dl-bar i{display:block;height:100%}
+  .dl-card table{width:100%;border-collapse:collapse;font-size:15px}
+  .dl-card td,.dl-card th{padding:10px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-weight:400}
+  .dl-card td{text-align:right;white-space:nowrap;padding-left:10px;font-variant-numeric:tabular-nums}
+  .dl-card thead th{font-size:13px;color:var(--muted)}
+  .dl-card thead th+th{text-align:right;padding-left:10px}
+  .dl-card th small{display:block;font-size:13px;color:var(--muted)}
+  .dl-dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
+  .dl-strong>*{font-weight:700!important}
+  .dl-card ul{margin:0;padding-left:20px;line-height:1.5;font-size:15px}
+  .dl-card li+li{margin-top:6px}
+  .dl-note{font-size:13px;line-height:1.5;color:var(--muted);margin:14px 0 0}
+  .dl-found{background:#fff;border-radius:18px;padding:14px;margin-top:16px;font-size:14px}
+  .dl-found div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .dl-lock{margin-top:24px;padding:16px;border-radius:18px;background:#F3D9D3;color:var(--red-text);font-size:14px}
+  .dl-lock p{margin:0 0 12px}
+  .dl-lock b{display:block;color:var(--ink);font:600 16px var(--sans);margin-bottom:4px}
+  .dl-card .btn.ghost{color:var(--ink)}
+
   /* channels */
   .dark{background:var(--ink);color:var(--paper)}
   .dark .head p{color:#B9BCC0}
@@ -355,6 +398,8 @@
     </div>
   </section>
 
+  <section id="deal" hidden></section>
+
   <section id="why">
     <div class="wrap">
       <div class="head">
@@ -484,6 +529,7 @@
   </form>
 </div>
 
+<script src="./deal-lab.js"></script>
 <script>
 (() => {
   const CONFIG = {
@@ -848,6 +894,17 @@
   });
   if (document.fonts) document.fonts.ready.then(() => painted.forEach(([c, t]) => c.isConnected && paintText(c, t)));
 
+  // Tell Deal Lab about each result, and whether it is a clean (paid) copy.
+  function toDealLab(contract, text, type, clean) {
+    if (window.DealLab) document.dispatchEvent(new CustomEvent('redline:result', { detail: { contract, text, type, clean } }));
+  }
+  const dealOn = (text, type) => !!(window.DealLab && DealLab.relevant(text, type));
+  document.addEventListener('redline:want-clean', () => {
+    const b = result.querySelector('[data-act="unlock"],[data-act="clean"]');
+    if (b && !result.hidden) b.click();
+    else showPlans('Scan the contract, then get a clean copy for $1.99 or go Pro to see the asking price and the counter message.');
+  });
+
   function setPreview(on) {
     result.classList.toggle('wm', on);
     document.body.classList.toggle('wm-on', on);
@@ -923,9 +980,12 @@
         ${locked ? '<button class="btn" type="button" data-act="clean">Get a clean copy</button>' : ''}
         ${!locked && (r.traps.length || (r.missing || []).length) && r.text ? '<button class="btn" type="button" data-act="safe">Download safe version</button><button class="btn ghost" type="button" data-act="print">Print</button>' : ''}
         ${draft ? '<button class="btn" type="button" data-act="draft">Download draft</button>' : ''}
+        ${dealOn(r.text, '') ? '<button class="btn ghost" type="button" data-act="deal">See what this deal pays</button>' : ''}
         <button class="btn ghost" type="button" data-act="ask">Ask Tila about this</button>
       </div>`;
     requestAnimationFrame(() => requestAnimationFrame(() => { result.querySelector('.bar>i').style.width = r.risk + '%'; }));
+    if (window.DealLab && r.text) toDealLab(DealLab.fromScan(r, name, /^Sample/.test(name)), r.text, '', !locked);
+    result.querySelector('[data-act="deal"]')?.addEventListener('click', () => document.getElementById('deal').scrollIntoView({ behavior: 'smooth' }));
     if (locked) paintAll(result, [...r.traps.map(t => t.fix), ...(r.missing || []).map(m => m.fix)]);
     result.querySelector('[data-act="safe"]')?.addEventListener('click', () => download(safeVersion(r), 'redline-safe-version.txt'));
     result.querySelector('[data-act="print"]')?.addEventListener('click', printResult);
@@ -1021,6 +1081,7 @@
       ${dates.length ? `<div class="timeline"><h4>Time bomb timeline</h4>${dates.map(t => `<div class="tl"><b>${esc(t.date || t.when)}</b><span>${esc(t.label)}${t.date && t.when ? ' · ' + esc(t.when) : ''}</span></div>`).join('')}</div>` : ''}
       <div class="actions">
         ${n || gaps.length ? (locked ? '<button class="btn" type="button" data-act="unlock">Get a clean copy &middot; $1.99</button>' : '<button class="btn" type="button" data-act="counter">Draft counter-offer</button><button class="btn ghost" type="button" data-act="safe">Download safe version</button><button class="btn ghost" type="button" data-act="print">Print</button>') : ''}
+        ${dealOn(text, d.contract_type) ? '<button class="btn ghost" type="button" data-act="deal">See what this deal pays</button>' : ''}
         ${d.signed_in ? '' : '<button class="btn ghost" type="button" data-act="signin">Sign in to save and track deadlines</button>'}
         <button class="btn ghost" type="button" data-act="ask">Ask Tila about this</button>
       </div>
@@ -1031,7 +1092,9 @@
     on('counter', () => draftCounter(d));
     on('safe', () => download(cloudSafeVersion(), 'redline-safe-version.txt'));
     on('print', printResult);
+    on('deal', () => document.getElementById('deal').scrollIntoView({ behavior: 'smooth' }));
     if (locked) paintAll(result, [...d.findings.map(f => f.rewrite), ...gaps.map(m => m.fix)]);
+    if (window.DealLab) toDealLab(DealLab.fromReview(d, name), text, d.contract_type, !locked);
     on('signin', () => window.RedlineCloud.signIn().catch(() => {}));
     on('ask', () => { openTila(); say(answer('my scan'), 'bot'); });
     result.querySelectorAll('[data-act="unlock"]').forEach(b => b.addEventListener('click', () => unlockReview(d)));
@@ -1118,6 +1181,7 @@
     try {
       const b = await cloud.billing();
       bill = b;
+      document.dispatchEvent(new CustomEvent('redline:access', { detail: { clean: isClean() } }));
       const status = document.getElementById('planStatus');
       if (b.paywall && cloud.user) {
         status.textContent = b.pro ? 'You’re on Redline Pro. Every copy is clean.' : `Clean copies left: ${b.credits}.`;

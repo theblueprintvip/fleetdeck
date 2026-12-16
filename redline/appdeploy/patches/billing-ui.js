@@ -77,6 +77,7 @@
     try {
       const b = await cloud.billing();
       bill = b;
+      document.dispatchEvent(new CustomEvent('redline:access', { detail: { clean: isClean() } }));
       const status = document.getElementById('planStatus');
       if (b.paywall && cloud.user) {
         status.textContent = b.pro ? 'You’re on Redline Pro. Every copy is clean.' : `Clean copies left: ${b.credits}.`;
