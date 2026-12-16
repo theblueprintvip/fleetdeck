@@ -179,6 +179,7 @@ export const handler = router({
         risk: review.risk,
         level: review.level,
         findings: review.findings,
+        missing: review.missing,
         dates: review.dates,
         unlocked: !locked,
         created_at: new Date().toISOString(),

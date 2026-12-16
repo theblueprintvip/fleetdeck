@@ -53,10 +53,16 @@ npx serve .         # static preview of index.html
 
 The deployed backend runs only on AppDeploy. For the latest live source (including the logo and Tila changes), download the snapshot from the AppDeploy dashboard (dashboard.appdeploy.ai).
 
+## Missing protections
+
+Besides flagging risky clauses, every scan checks a whole contract (280+ characters) for six protections it should have: a way out, a liability cap, payment terms, a dispute plan, an end date and an "in writing" rule. These checks are rules, not AI, so the same text always gives the same result. Each gap adds to the risk score and comes with clause text to add. The list lives in three places that must stay in sync (a test checks this): `api/_lib/scan.js` (`MISSING`), the copy in `index.html`, and `appdeploy/backend/engine.ts` (`findMissing`, used by the full AI review and saved with each scan).
+
+The home page also has an Example section (`#example`) and a "Why not just paste it into ChatGPT or Claude?" section (`#why`). Keep every claim there true to what the product does.
+
 ## Still to do
 
 1. Add `STRIPE_SECRET_KEY` so checkout and the rewrite unlock work.
-2. Deploy the new pricing (backend and plan cards) to the live site; it is in the code but not live yet.
+2. Deploy the new pricing, the missing-protections check, the Example section and the ChatGPT/Claude comparison to the live site (`index.html` plus `appdeploy/backend/engine.ts` and `index.ts`). They are in the code but not live yet.
 3. Replace placeholders: the SMS number, the inbound email address and the lawyer referral link.
 4. Deploy `api/sms.js` and `api/email.js`, then point the Twilio and SendGrid webhooks at them.
 5. App icons (gold nib with the red line) are in `public/icons/`, and the manifest, favicon and service worker already point to them. Upload them to AppDeploy so the live site uses them too.

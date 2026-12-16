@@ -81,3 +81,38 @@ test('quotes keep the first letter when the trap is in the opening sentence', ()
   const r = scan('Licensor grants a perpetual licence. Payment is due in 30 days.');
   assert.equal(r.traps[0].quote, 'Licensor grants a perpetual licence.');
 });
+
+test('flags protections a whole contract leaves out', () => {
+  const counter = 'PARTNERSHIP PROPOSAL, ONE-PAGE SUMMARY. Owner pays $19,462.68 per month. Managing partner pays $15,000 per month. '
+    + 'Managing partner runs daily operations on site, staffing at all sites, marketing, the sales team and weekly KPI reports. '
+    + 'Start date: Feb 15 to Mar 15. Equity: 33%, negotiable. Revenue splits and details to be agreed next round. Let us meet and get it in ink.';
+  const r = scan(counter);
+  assert.equal(r.traps.length, 0);
+  assert.deepEqual(r.missing.map(m => m.id), ['exit', 'cap', 'dispute', 'end', 'writing']);
+  assert.ok(r.risk > 30, `risk ${r.risk}`);
+  assert.match(token(r), /-exit\.cap\.dispute\.end\.writing$/);
+});
+
+test('a complete contract has no missing protections', () => {
+  const full = 'This Agreement starts on 1 March 2027 and ends on 28 February 2028. Client pays each invoice within 14 days. '
+    + 'Either party may terminate on 30 days written notice. Each party’s total liability is capped at the fees paid in the prior 12 months. '
+    + 'This Agreement is governed by the laws of New York and disputes go to its courts. This is the entire agreement and can be changed only in writing.';
+  assert.deepEqual(scan(full).missing, []);
+});
+
+test('short snippets are not checked for missing protections', () => {
+  assert.deepEqual(scan('Payment is due within 30 days.').missing, []);
+});
+
+test('index.html and the AI review engine use the same missing-protection list', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { MISSING } = await import('../api/_lib/scan.js');
+  for (const f of ['../index.html', '../appdeploy/backend/engine.ts']) {
+    const src = await readFile(new URL(f, import.meta.url), 'utf8');
+    for (const m of MISSING) {
+      assert.ok(src.includes(`{ id: '${m.id}', name: '${m.name}', weight: ${m.weight},`), `${f} ${m.id}`);
+      assert.ok(src.includes(m.has.source), `${f} ${m.id} pattern`);
+      assert.ok(src.includes(m.fix), `${f} ${m.id} fix`);
+    }
+  }
+});

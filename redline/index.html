@@ -109,6 +109,30 @@
   .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
   pre.draft{margin:24px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:400 14px/1.7 var(--mono);background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;max-height:420px;overflow:auto}
 
+  /* missing protections, example, vs chatbots */
+  .missing .mh{margin:32px 0 0;font:600 17px var(--sans)}
+  .missing>.why{margin-top:4px;color:var(--muted);font-size:15px}
+  .ex{display:grid;grid-template-columns:1fr;gap:24px}
+  @media(min-width:900px){.ex{grid-template-columns:1fr 1fr}}
+  .ex .card{display:flex;flex-direction:column;gap:14px}
+  .ex-clause{margin:0;font:400 15px/1.6 var(--mono);color:var(--red-text)}
+  .ex-clause del{text-decoration-color:rgba(214,64,42,.6)}
+  .ex-gap{color:var(--muted);font-style:italic}
+  .ex-why{margin:0;color:var(--muted);font-size:15px}
+  .ex-why b{display:block;color:var(--ink);font:600 17px var(--sans);margin-bottom:4px}
+  .ex .fix{margin-top:0}
+  .ex-run{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:32px}
+  .ex-run .fine{margin:0}
+  .vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px}
+  .vs .card{display:flex;flex-direction:column;gap:12px;padding:28px 24px}
+  .vs h3{margin:0;font:600 20px/1.25 var(--serif)}
+  .vs p{margin:0;font-size:15px;padding-left:28px;position:relative}
+  .vs p::before{position:absolute;left:0;top:0;font:600 15px var(--sans)}
+  .vs .yes::before{content:"\2713";color:#2F7A4A}
+  .vs .no{color:var(--muted)}
+  .vs .no::before{content:"\2715";color:var(--red)}
+  .vs .who{display:block;font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+
   /* channels */
   .dark{background:var(--ink);color:var(--paper)}
   .dark .head p{color:#B9BCC0}
@@ -238,14 +262,42 @@
       </div>
       <div class="card" aria-label="Sample scan">
         <div class="risk-row">
-          <div class="risk-num">87</div>
-          <p class="risk-desc"><b>Risk score</b>Freelance services agreement. Three critical traps that could cost you the work and more.</p>
+          <div class="risk-num">96</div>
+          <p class="risk-desc"><b>Risk score</b>Freelance services agreement. Six traps, plus two protections it should have and doesn&rsquo;t.</p>
         </div>
-        <div class="bar" role="img" aria-label="Risk 87 out of 100"><i style="width:87%"></i></div>
-        <div class="chips"><span class="chip">Perpetuity</span><span class="chip">Auto-renewal</span><span class="chip">Unlimited indemnity</span></div>
+        <div class="bar" role="img" aria-label="Risk 96 out of 100"><i style="width:96%"></i></div>
+        <div class="chips"><span class="chip">Perpetuity</span><span class="chip">Unlimited indemnity</span><span class="chip">Auto-renewal</span><span class="chip">Missing: liability cap</span></div>
       </div>
     </div>
   </div>
+
+  <section id="example" style="padding-top:0">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Example</p>
+        <h2 style="margin-top:12px">What a redline looks like.</h2>
+        <p>Two findings from a real-world style freelance agreement. Every flag quotes the contract, says what could go wrong and hands you wording to send back. Redline also flags what the contract leaves out.</p>
+      </div>
+      <div class="ex">
+        <div class="card">
+          <p class="meta">Freelance services agreement &middot; clause 5</p>
+          <p class="ex-clause"><del>&ldquo;If Contractor misses a deadline, Contractor shall pay liquidated damages of $500 per day.&rdquo;</del></p>
+          <p class="ex-why"><b>Penalty damages<span class="lvl high">High</span></b>Ten days late costs you $5,000, even if the client lost nothing.</p>
+          <div class="fix"><b>Safe rewrite</b>Each party is liable only for actual, proven direct damages.</div>
+        </div>
+        <div class="card">
+          <p class="meta">Same contract &middot; what isn&rsquo;t there</p>
+          <p class="ex-clause ex-gap">Nothing limits what you could owe.</p>
+          <p class="ex-why"><b>No liability cap<span class="lvl medium">Missing</span></b>With no ceiling, one mistake can cost far more than the deal is worth. A chatbot only catches a gap like this if you think to ask.</p>
+          <div class="fix"><b>Add this</b>Each party&rsquo;s total liability under this Agreement is capped at the fees paid in the prior 12 months, except for fraud or wilful misconduct.</div>
+        </div>
+      </div>
+      <div class="ex-run">
+        <button class="btn" type="button" data-sample>Run the full example</button>
+        <span class="fine">Risk 96 &middot; 6 traps &middot; 2 missing protections</span>
+      </div>
+    </div>
+  </section>
 
   <section id="scan" style="padding-top:0">
     <div class="wrap">
@@ -284,6 +336,25 @@
         </div>
       </div>
       <div id="result" class="card" hidden aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="why">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Redline vs. a chatbot</p>
+        <h2 style="margin-top:12px">Why not just paste it into ChatGPT or Claude?</h2>
+        <p>General AI chat is great at conversation. Redline is built for one job: stopping you from signing a bad contract.</p>
+      </div>
+      <div class="vs">
+        <div class="card"><h3>It checks what&rsquo;s missing</h3><p class="yes"><span class="who">Redline</span>Every contract is checked for six protections it should have: a way out, a liability cap, payment terms, a dispute plan, an end date and an &ldquo;in writing&rdquo; rule.</p><p class="no"><span class="who">General AI chat</span>Only finds a gap if you already know to ask about it.</p></div>
+        <div class="card"><h3>Proof from your own contract</h3><p class="yes"><span class="who">Redline</span>Every flagged quote is matched against your actual text. Anything it can&rsquo;t match is marked &ldquo;review recommended&rdquo;.</p><p class="no"><span class="who">General AI chat</span>Can misquote, or describe clauses that aren&rsquo;t there.</p></div>
+        <div class="card"><h3>Scored by rules, not by mood</h3><p class="yes"><span class="who">Redline</span>The risk score comes from a fixed library of 66 known traps, so the same issues always score the same.</p><p class="no"><span class="who">General AI chat</span>Ask twice and you can get two different verdicts.</p></div>
+        <div class="card"><h3>Fixes, ready to send</h3><p class="yes"><span class="who">Redline</span>A safe rewrite for every flag, a cleaned-up copy of the contract and a counter-offer email.</p><p class="no"><span class="who">General AI chat</span>You write the prompts, then stitch the answers together.</p></div>
+        <div class="card"><h3>Deadlines that don&rsquo;t slip</h3><p class="yes"><span class="who">Redline</span>Renewals, notice windows and payment dates go into your contract wallet.</p><p class="no"><span class="who">General AI chat</span>Forgets everything when the chat ends.</p></div>
+        <div class="card"><h3>No prompt needed</h3><p class="yes"><span class="who">Redline</span>Drop in a PDF or paste the text. That&rsquo;s it.</p><p class="no"><span class="who">General AI chat</span>The answer depends on how well you ask.</p></div>
+      </div>
+      <p class="fine">ChatGPT is a trademark of OpenAI. Claude is a trademark of Anthropic. Redline is not affiliated with either. Redline flags common contract risks; it is not legal advice.</p>
     </div>
   </section>
 
@@ -439,6 +510,41 @@
   ];
   const BASE = 12;
 
+  // ---- Missing protections: same list as /api/_lib/scan.js ----
+  const MISSING = [
+    { id: 'exit', name: 'No way out', weight: 6,
+      has: /\b(terminat\w*|cancel\w*|withdraw from|end this agreement)\b/i,
+      why: 'Nothing says how either side can leave, or what happens to money and work if it ends.',
+      fix: 'Either party may end this Agreement with 30 days’ written notice. Work done and fees earned up to the end date are paid in full.' },
+    { id: 'cap', name: 'No liability cap', weight: 6,
+      has: /(limitation of liability|limit(s|ed)? (its|their|the|each party['’]s|total|aggregate) liability|liability[^.]{0,60}\b(capped|limited|shall not exceed|will not exceed)|aggregate liability|not be liable)/i,
+      why: 'With no ceiling, one mistake can cost far more than the deal is worth.',
+      fix: 'Each party’s total liability under this Agreement is capped at the fees paid in the prior 12 months, except for fraud or wilful misconduct.' },
+    { id: 'pay', name: 'No payment terms', weight: 5,
+      has: /(\b(pa(y|ys|id|yable|yment)|invoices?|fees?|compensation|salary|rent)\b[^.]{0,100}\b(within|net|due|per|each|every|monthly|weekly|annually)\b)|(\$\s?[\d,.]+k?[^.]{0,30}\b(per|a|each|every)\s+(hour|day|week|month|year)\b)/i,
+      why: 'It doesn’t say how much, when or how payment happens, so late or partial pay is hard to challenge.',
+      fix: 'Client pays [amount] within 14 days of each invoice. Late payments accrue simple interest at the statutory rate.' },
+    { id: 'dispute', name: 'No dispute plan', weight: 4,
+      has: /\b(disputes?|arbitrat\w*|mediat\w*|courts?|governed by|governing law|jurisdiction)\b/i,
+      why: 'If something goes wrong, nothing says which law applies or where it gets resolved.',
+      fix: 'This Agreement is governed by the law of [state or country]. Disputes go first to good-faith negotiation for 30 days, then to the courts of [place].' },
+    { id: 'end', name: 'No end date', weight: 4,
+      has: /(\bterm of\b|\bthe term\b|\binitial term\b|\bexpir\w*|\bend date\b|\buntil\b|\bfor a period of\b|\b\d+\s*(day|week|month|year)s?\b|\bterminat\w*)/i,
+      why: 'Without a term or an end date, obligations can run on indefinitely.',
+      fix: 'This Agreement starts on [start date] and ends on [end date] unless both parties agree in writing to extend it.' },
+    { id: 'writing', name: 'No “in writing” rule', weight: 3,
+      has: /\b(entire agreement|whole agreement|in writing|written (agreement|consent|amendment|notice)|signed by both)\b/i,
+      why: 'Verbal promises and side deals can be argued over later, and it may be unclear whether this document is binding.',
+      fix: 'This document is the entire agreement between the parties. It can be changed only in writing signed by both.' },
+  ];
+
+  // Shorter text is a clause or a snippet, not a whole contract, so absences mean nothing.
+  const MISSING_MIN_CHARS = 280;
+  function missing(src) {
+    if (src.length < MISSING_MIN_CHARS) return [];
+    return MISSING.filter(m => !m.has.test(src));
+  }
+
   function scan(text) {
     const src = String(text || '').replace(/\s+/g, ' ');
     const found = [];
@@ -456,7 +562,8 @@
       }
     }
     found.sort((a, b) => b.weight - a.weight);
-    return { risk: Math.min(99, BASE + found.reduce((s, t) => s + t.weight, 0)), traps: found, text: src };
+    const gaps = missing(src);
+    return { risk: Math.min(99, BASE + found.reduce((s, t) => s + t.weight, 0) + gaps.reduce((s, m) => s + m.weight, 0)), traps: found, missing: gaps, text: src };
   }
 
   // ---- 195 countries with their legal family: K common law, C civil law, M mixed, I Islamic-law influenced ----
@@ -481,7 +588,8 @@
 
   // ---- Languages ----
   const L = {
-    en: { greet: 'Hi, I’m Tila. Drop a contract above and I’ll scan it, or ask me about any clause or any country.',
+    en: { vs: 'A chatbot answers what you ask. Redline checks every contract the same way: 66 known traps, six protections that should be there, quotes matched to your text, a fixed risk score and rewrites ready to send. Drop a contract above and see.',
+      greet: 'Hi, I’m Tila. Drop a contract above and I’ll scan it, or ask me about any clause or any country.',
       how: 'Upload a PDF and Redline scans it in under two seconds: a Risk score from 12 to 99, every trap, and a safe rewrite for each.',
       channels: 'You can also text a PDF to {sms}, email it to {email}, or share it to Redline from your phone.',
       price: 'Free covers 3 scans a month. Pro is $19 a month for unlimited scans and drafts. Team is $49 a month for 5 seats.',
@@ -662,15 +770,30 @@
   sel.value = 'United States';
 
   // ---- Rendering ----
+  function missDesc(list) {
+    const n = (list || []).length;
+    return n ? `${n} protection${n > 1 ? 's' : ''} missing: ${list.slice(0, 3).map(m => m.name.replace(/^No /, '').replace(/[“”]/g, '').toLowerCase()).join(', ')}${n > 3 ? ' and more' : ''}.` : '';
+  }
+
   function riskDesc(r) {
-    if (!r.traps.length) return 'No traps found. This contract is as safe as a contract gets.';
+    const gaps = r.missing || [];
+    if (!r.traps.length && !gaps.length) return 'No traps found and nothing important missing.';
+    if (!r.traps.length) return 'No risky clauses, but ' + missDesc(gaps).charAt(0).toLowerCase() + missDesc(gaps).slice(1);
     const top = r.traps.slice(0, 3).map(t => t.label.toLowerCase()).join(', ');
-    return `${r.traps.length} trap${r.traps.length > 1 ? 's' : ''}: ${top}${r.traps.length > 3 ? ' and more' : ''}.`;
+    return `${r.traps.length} trap${r.traps.length > 1 ? 's' : ''}: ${top}${r.traps.length > 3 ? ' and more' : ''}.${gaps.length ? ' ' + missDesc(gaps) : ''}`;
+  }
+
+  // "What’s missing" block, shared by the quick scan and the full review.
+  function missingHtml(list) {
+    if (!list || !list.length) return '';
+    return `<div class="missing"><h4 class="mh">What’s missing</h4><p class="why">Redline also checks for the protections a fair contract should have. These aren’t in this one.</p>${list.map(m => `
+        <div class="trap"><h4>${esc(m.name)}<span class="lvl medium">Missing</span></h4><p class="why">${esc(m.why)}</p>
+          <div class="fix"><b>Add this</b>${esc(m.fix)}</div></div>`).join('')}</div>`;
   }
 
   function renderResult(r, { name = 'Your contract', draft = '', showQuotes = true } = {}) {
     last = r;
-    store.set('rl-last', `${r.risk}-${r.traps.map(t => t.id).join('.')}`);
+    store.set('rl-last', `${r.risk}-${[...r.traps, ...(r.missing || [])].map(t => t.id).join('.')}`);
     const safe = r.risk <= 20;
     result.hidden = false;
     result.innerHTML = `
@@ -684,9 +807,10 @@
         <div class="trap"><h4>${esc(t.label)}</h4><p class="why">${esc(t.why)}</p>
           ${showQuotes && t.quote ? `<q>…${esc(t.quote)}…</q>` : ''}
           <div class="fix"><b>Safe rewrite</b>${esc(t.fix)}</div></div>`).join('')}</div>` : ''}
+      ${missingHtml(r.missing)}
       ${draft ? `<pre class="draft">${esc(draft)}</pre>` : ''}
       <div class="actions">
-        ${r.traps.length && r.text ? '<button class="btn" type="button" data-act="safe">Download safe version</button>' : ''}
+        ${(r.traps.length || (r.missing || []).length) && r.text ? '<button class="btn" type="button" data-act="safe">Download safe version</button>' : ''}
         ${draft ? '<button class="btn" type="button" data-act="draft">Download draft</button>' : ''}
         <button class="btn ghost" type="button" data-act="ask">Ask Tila about this</button>
       </div>`;
@@ -713,7 +837,8 @@
   function safeVersion(r) {
     let text = r.text;
     for (const t of r.traps) if (t.quote) text = text.split(t.quote).join(t.fix);
-    return text.replace(/\s*(\d+\.\s)/g, '\n\n$1').trim() + '\n';
+    const add = (r.missing || []).map(m => m.fix);
+    return text.replace(/\s*(\d+\.\s)/g, '\n\n$1').trim() + (add.length ? '\n\nAdded protections.\n' + add.join('\n') : '') + '\n';
   }
 
   function download(text, name) {
@@ -751,12 +876,13 @@
 
   function renderCloud(d, text, name) {
     lastCloud = { d, text: String(text).replace(/\s+/g, ' ') };
-    last = { risk: d.risk, traps: d.findings.map(f => ({ label: f.clause })), text: '' };
+    last = { risk: d.risk, traps: d.findings.map(f => ({ label: f.clause })), missing: d.missing || [], text: '' };
     const safe = d.risk <= 20;
     const bench = d.benchmarks || {};
     const n = d.findings.length;
     const top = d.findings.slice(0, 3).map(f => f.clause.toLowerCase()).join(', ');
-    const desc = n ? `${n} issue${n > 1 ? 's' : ''}: ${top}${n > 3 ? ' and more' : ''}.` : 'No risky clauses found.';
+    const gaps = d.missing || [];
+    const desc = (n ? `${n} issue${n > 1 ? 's' : ''}: ${top}${n > 3 ? ' and more' : ''}.` : 'No risky clauses found.') + (gaps.length ? ' ' + missDesc(gaps) : '');
     const dates = d.dates || [];
     result.hidden = false;
     result.innerHTML = `
@@ -773,9 +899,10 @@
           <q>…${esc(f.quote)}…</q>
           <p class="src${f.confidence === 'library' ? '' : ' review'}">${f.confidence === 'library' ? 'Source: ' + esc(f.source) : 'General AI review · review recommended'}${f.library_id && bench[f.library_id] != null ? ` · Seen in ${bench[f.library_id]}% of ${esc(d.contract_label)} reviews` : ''}</p>
           ${f.locked ? '<div class="fix"><b>Safe rewrite</b><button class="linkbtn" type="button" data-act="unlock">Unlock the safe rewrite</button></div>' : `<div class="fix"><b>Safe rewrite</b>${esc(f.rewrite)}</div>`}</div>`).join('')}</div>` : ''}
+      ${missingHtml(gaps)}
       ${dates.length ? `<div class="timeline"><h4>Time bomb timeline</h4>${dates.map(t => `<div class="tl"><b>${esc(t.date || t.when)}</b><span>${esc(t.label)}${t.date && t.when ? ' · ' + esc(t.when) : ''}</span></div>`).join('')}</div>` : ''}
       <div class="actions">
-        ${n ? (d.locked ? '<button class="btn" type="button" data-act="unlock">Unlock full review</button>' : '<button class="btn" type="button" data-act="counter">Draft counter-offer</button><button class="btn ghost" type="button" data-act="safe">Download safe version</button>') : ''}
+        ${n || gaps.length ? (d.locked ? '<button class="btn" type="button" data-act="unlock">Unlock full review</button>' : '<button class="btn" type="button" data-act="counter">Draft counter-offer</button><button class="btn ghost" type="button" data-act="safe">Download safe version</button>') : ''}
         ${d.signed_in ? '' : '<button class="btn ghost" type="button" data-act="signin">Sign in to save and track deadlines</button>'}
         <button class="btn ghost" type="button" data-act="ask">Ask Tila about this</button>
       </div>
@@ -900,7 +1027,8 @@
       const i = t.toLowerCase().indexOf(f.quote.toLowerCase());
       if (i >= 0) t = t.slice(0, i) + f.rewrite + t.slice(i + f.quote.length);
     }
-    return t.replace(/\s*(\d+\.\s)/g, '\n\n$1').trim() + '\n';
+    const add = (lastCloud.d.missing || []).map(m => m.fix);
+    return t.replace(/\s*(\d+\.\s)/g, '\n\n$1').trim() + (add.length ? '\n\nAdded protections.\n' + add.join('\n') : '') + '\n';
   }
 
   async function draftCounter(d) {
@@ -912,7 +1040,10 @@
         counterparty: d.counterparty,
         scan_id: d.scan_id,
         tone: 'friendly',
-        findings: d.findings.slice(0, 6).map(f => ({ clause: f.clause, quote: f.quote, rewrite: f.rewrite })),
+        findings: [
+          ...d.findings.slice(0, 6).map(f => ({ clause: f.clause, quote: f.quote, rewrite: f.rewrite })),
+          ...(d.missing || []).slice(0, 4).map(m => ({ clause: m.name, quote: 'Not in the contract', rewrite: m.fix })),
+        ],
       });
       out.innerHTML = '<label class="sr" for="counterText">Counter-offer email</label><textarea id="counterText"></textarea>'
         + '<div class="actions"><button class="btn" type="button" id="copyCounter">Copy</button><a class="btn ghost" id="mailCounter" href="#">Open in email</a></div>';
@@ -1092,8 +1223,10 @@
   function fromToken(id) {
     const m = String(id || '').match(/^(\d{1,2})-([a-z.]*)$/);
     if (!m) return null;
-    const traps = (m[2] ? m[2].split('.') : []).map(i => TRAPS.find(t => t.id === i)).filter(Boolean);
-    return { risk: +m[1], traps, text: '' };
+    const ids = m[2] ? m[2].split('.') : [];
+    const traps = ids.map(i => TRAPS.find(t => t.id === i)).filter(Boolean);
+    const gaps = ids.map(i => MISSING.find(t => t.id === i)).filter(Boolean);
+    return { risk: +m[1], traps, missing: gaps, text: '' };
   }
   const q = new URLSearchParams(location.search);
   last = fromToken(store.get('rl-last'));
@@ -1236,6 +1369,7 @@
     if (/my scan|my contract|last scan|mi contrato|mon contrat|mein vertrag|meu contrato|mio contratto|mijn contract|我的合同|契約書/.test(s)) {
       return last ? fill(t.last, { risk: last.risk, n: last.traps.length, list: last.traps.map(x => x.label).join(', ') || '—' }) : t.none;
     }
+    if (/chat ?gpt|claude|chatbot|gemini|copilot/.test(s)) return L.en.vs;
     const trap = TRAPS.find(tr => TRAP_WORDS[tr.id].test(qText));
     if (trap) return fill(t.trap, trap) + '\n' + t.nla;
     if (/price|cost|plan|pro\b|precio|prix|preis|preço|prezzo|prijs|价格|料金|سعر/.test(s)) return t.price;

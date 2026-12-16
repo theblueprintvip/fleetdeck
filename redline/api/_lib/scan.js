@@ -60,6 +60,43 @@ export const TRAPS = [
     fix: 'Neither party may assign this Agreement without the other’s written consent, not unreasonably withheld.' },
 ];
 
+// Protections a fair contract should have. Flagged when the text is long enough to be a
+// whole contract and none of the wording that would supply the protection appears.
+export const MISSING = [
+  { id: 'exit', name: 'No way out', weight: 6,
+    has: /\b(terminat\w*|cancel\w*|withdraw from|end this agreement)\b/i,
+    why: 'Nothing says how either side can leave, or what happens to money and work if it ends.',
+    fix: 'Either party may end this Agreement with 30 days’ written notice. Work done and fees earned up to the end date are paid in full.' },
+  { id: 'cap', name: 'No liability cap', weight: 6,
+    has: /(limitation of liability|limit(s|ed)? (its|their|the|each party['’]s|total|aggregate) liability|liability[^.]{0,60}\b(capped|limited|shall not exceed|will not exceed)|aggregate liability|not be liable)/i,
+    why: 'With no ceiling, one mistake can cost far more than the deal is worth.',
+    fix: 'Each party’s total liability under this Agreement is capped at the fees paid in the prior 12 months, except for fraud or wilful misconduct.' },
+  { id: 'pay', name: 'No payment terms', weight: 5,
+    has: /(\b(pa(y|ys|id|yable|yment)|invoices?|fees?|compensation|salary|rent)\b[^.]{0,100}\b(within|net|due|per|each|every|monthly|weekly|annually)\b)|(\$\s?[\d,.]+k?[^.]{0,30}\b(per|a|each|every)\s+(hour|day|week|month|year)\b)/i,
+    why: 'It doesn’t say how much, when or how payment happens, so late or partial pay is hard to challenge.',
+    fix: 'Client pays [amount] within 14 days of each invoice. Late payments accrue simple interest at the statutory rate.' },
+  { id: 'dispute', name: 'No dispute plan', weight: 4,
+    has: /\b(disputes?|arbitrat\w*|mediat\w*|courts?|governed by|governing law|jurisdiction)\b/i,
+    why: 'If something goes wrong, nothing says which law applies or where it gets resolved.',
+    fix: 'This Agreement is governed by the law of [state or country]. Disputes go first to good-faith negotiation for 30 days, then to the courts of [place].' },
+  { id: 'end', name: 'No end date', weight: 4,
+    has: /(\bterm of\b|\bthe term\b|\binitial term\b|\bexpir\w*|\bend date\b|\buntil\b|\bfor a period of\b|\b\d+\s*(day|week|month|year)s?\b|\bterminat\w*)/i,
+    why: 'Without a term or an end date, obligations can run on indefinitely.',
+    fix: 'This Agreement starts on [start date] and ends on [end date] unless both parties agree in writing to extend it.' },
+  { id: 'writing', name: 'No “in writing” rule', weight: 3,
+    has: /\b(entire agreement|whole agreement|in writing|written (agreement|consent|amendment|notice)|signed by both)\b/i,
+    why: 'Verbal promises and side deals can be argued over later, and it may be unclear whether this document is binding.',
+    fix: 'This document is the entire agreement between the parties. It can be changed only in writing signed by both.' },
+];
+
+// Shorter text is a clause or a snippet, not a whole contract, so absences mean nothing.
+export const MISSING_MIN_CHARS = 280;
+
+export function missing(src) {
+  if (src.length < MISSING_MIN_CHARS) return [];
+  return MISSING.filter(m => !m.has.test(src)).map(({ id, name, weight, why, fix }) => ({ id, name, weight, why, fix }));
+}
+
 // Every contract carries a floor of residual risk; a clean draft scores 12.
 export const BASE = 12;
 
@@ -81,13 +118,15 @@ export function scan(text) {
     }
   }
   found.sort((a, b) => b.weight - a.weight);
-  const risk = Math.min(99, BASE + found.reduce((s, t) => s + t.weight, 0));
-  return { risk, traps: found, chars: src.length };
+  const gaps = missing(src);
+  const risk = Math.min(99, BASE + found.reduce((s, t) => s + t.weight, 0) + gaps.reduce((s, m) => s + m.weight, 0));
+  return { risk, traps: found, missing: gaps, chars: src.length };
 }
 
-// Stateless share token: "87-perp.auto.indem". Decoded by index.html at /?id=… (any path works).
+// Stateless share token: "87-perp.auto.indem.cap". Trap ids, then missing-protection ids.
+// Decoded by index.html at /?id=… (any path works).
 export function token(result) {
-  return `${result.risk}-${result.traps.map(t => t.id).join('.')}`;
+  return `${result.risk}-${[...result.traps, ...(result.missing || [])].map(t => t.id).join('.')}`;
 }
 
 export function scanUrl(result) {

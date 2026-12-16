@@ -52,7 +52,9 @@ export default async function handler(req, res) {
     const summary = n
       ? `${n} trap${n > 1 ? 's' : ''} (${names}${n > 3 ? ', +' + (n - 3) : ''})`
       : 'no traps found';
-    return reply(res, `Redline: Risk ${result.risk}/100 — ${summary}. View fix: ${scanUrl(result)}`);
+    const g = result.missing.length;
+    const gaps = g ? `, ${g} protection${g > 1 ? 's' : ''} missing` : '';
+    return reply(res, `Redline: Risk ${result.risk}/100 — ${summary}${gaps}. View fix: ${scanUrl(result)}`);
   } catch (err) {
     const msg = err.message === 'unsupported'
       ? 'Redline reads PDFs and plain text. Please send the contract as a PDF.'

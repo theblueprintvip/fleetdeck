@@ -5,6 +5,51 @@ import type { ContractType, Risk } from './kb';
 
 export const MAX_CHARS = 60000;
 
+export const MISSING: Array<{ id: string; name: string; weight: number; has: RegExp; why: string; fix: string }> = [
+  { id: 'exit', name: 'No way out', weight: 6,
+    has: /\b(terminat\w*|cancel\w*|withdraw from|end this agreement)\b/i,
+    why: 'Nothing says how either side can leave, or what happens to money and work if it ends.',
+    fix: 'Either party may end this Agreement with 30 days’ written notice. Work done and fees earned up to the end date are paid in full.' },
+  { id: 'cap', name: 'No liability cap', weight: 6,
+    has: /(limitation of liability|limit(s|ed)? (its|their|the|each party['’]s|total|aggregate) liability|liability[^.]{0,60}\b(capped|limited|shall not exceed|will not exceed)|aggregate liability|not be liable)/i,
+    why: 'With no ceiling, one mistake can cost far more than the deal is worth.',
+    fix: 'Each party’s total liability under this Agreement is capped at the fees paid in the prior 12 months, except for fraud or wilful misconduct.' },
+  { id: 'pay', name: 'No payment terms', weight: 5,
+    has: /(\b(pa(y|ys|id|yable|yment)|invoices?|fees?|compensation|salary|rent)\b[^.]{0,100}\b(within|net|due|per|each|every|monthly|weekly|annually)\b)|(\$\s?[\d,.]+k?[^.]{0,30}\b(per|a|each|every)\s+(hour|day|week|month|year)\b)/i,
+    why: 'It doesn’t say how much, when or how payment happens, so late or partial pay is hard to challenge.',
+    fix: 'Client pays [amount] within 14 days of each invoice. Late payments accrue simple interest at the statutory rate.' },
+  { id: 'dispute', name: 'No dispute plan', weight: 4,
+    has: /\b(disputes?|arbitrat\w*|mediat\w*|courts?|governed by|governing law|jurisdiction)\b/i,
+    why: 'If something goes wrong, nothing says which law applies or where it gets resolved.',
+    fix: 'This Agreement is governed by the law of [state or country]. Disputes go first to good-faith negotiation for 30 days, then to the courts of [place].' },
+  { id: 'end', name: 'No end date', weight: 4,
+    has: /(\bterm of\b|\bthe term\b|\binitial term\b|\bexpir\w*|\bend date\b|\buntil\b|\bfor a period of\b|\b\d+\s*(day|week|month|year)s?\b|\bterminat\w*)/i,
+    why: 'Without a term or an end date, obligations can run on indefinitely.',
+    fix: 'This Agreement starts on [start date] and ends on [end date] unless both parties agree in writing to extend it.' },
+  { id: 'writing', name: 'No “in writing” rule', weight: 3,
+    has: /\b(entire agreement|whole agreement|in writing|written (agreement|consent|amendment|notice)|signed by both)\b/i,
+    why: 'Verbal promises and side deals can be argued over later, and it may be unclear whether this document is binding.',
+    fix: 'This document is the entire agreement between the parties. It can be changed only in writing signed by both.' },
+];
+
+// Shorter text is a clause or a snippet, not a whole contract, so absences mean nothing.
+export const MISSING_MIN_CHARS = 280;
+
+export interface Gap {
+  id: string;
+  name: string;
+  weight: number;
+  why: string;
+  fix: string;
+}
+
+// Rule-based, so the same text always gives the same gaps. Same list as api/_lib/scan.js.
+export function findMissing(text: string): Gap[] {
+  const src = text.replace(/\s+/g, ' ');
+  if (src.length < MISSING_MIN_CHARS) return [];
+  return MISSING.filter(m => !m.has.test(src)).map(({ id, name, weight, why, fix }) => ({ id, name, weight, why, fix }));
+}
+
 export interface RawFinding {
   library_id?: string;
   quote?: string;
@@ -56,6 +101,7 @@ export interface Review {
   risk: number;
   level: 'low' | 'medium' | 'high';
   findings: Finding[];
+  missing: Gap[];
   dates: KeyDate[];
   truncated: boolean;
 }
@@ -176,7 +222,8 @@ export function finalize(raw: RawReview, text: string, truncated: boolean): Revi
 
   const order: Record<Risk, number> = { high: 0, medium: 1, low: 2 };
   findings.sort((a, b) => order[a.risk] - order[b.risk] || b.weight - a.weight);
-  const risk = Math.min(99, BASE_RISK + findings.reduce((s, f) => s + f.weight, 0));
+  const missing = findMissing(text);
+  const risk = Math.min(99, BASE_RISK + findings.reduce((s, f) => s + f.weight, 0) + missing.reduce((s, m) => s + m.weight, 0));
 
   const dates: KeyDate[] = (raw.dates ?? [])
     .map(d => ({
@@ -196,6 +243,7 @@ export function finalize(raw: RawReview, text: string, truncated: boolean): Revi
     risk,
     level: risk >= 60 ? 'high' : risk >= 30 ? 'medium' : 'low',
     findings: findings.slice(0, 25),
+    missing,
     dates,
     truncated,
   };
@@ -212,6 +260,7 @@ export function counterOfferPrompt(opts: {
     `Write a short email the signer can send to ${opts.counterparty || 'the other party'} about the ${opts.title || 'contract'}.`,
     `Tone: ${tone}. Thank them, say they are keen to move forward, then propose these changes as a numbered list.`,
     'For each change, quote the original wording briefly and give the proposed replacement. Keep it under 250 words.',
+    'When a change is quoted as "Not in the contract", ask to add the proposed clause instead of replacing wording.',
     'Do not mention Redline, AI, or legal advice. Start with "Subject:" on the first line. Use [Your name] as the signature.',
     '',
     ...opts.findings.map((f, i) => `${i + 1}. ${f.clause}\nOriginal: ${f.quote}\nProposed: ${f.rewrite}`),

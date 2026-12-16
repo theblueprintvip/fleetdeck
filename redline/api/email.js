@@ -58,7 +58,13 @@ function renderHtml(result, url, filename) {
       <div style="font:400 14px/1.5 Inter,Helvetica,Arial,sans-serif;color:#5A5D61;margin-top:4px">${esc(t.why)}</div>
       <div style="font:400 12px/1.5 'IBM Plex Mono',Menlo,monospace;color:#D6402A;margin-top:10px;text-decoration:line-through">“…${esc(t.quote)}…”</div>
       <div style="font:400 14px/1.6 Inter,Helvetica,Arial,sans-serif;color:#14171B;margin-top:10px;padding:12px 14px;background:#FFFFFF;border-left:3px solid #C9A86A;border-radius:8px">${esc(t.fix)}</div>
+    </td></tr>`).join('') + result.missing.map(m => `
+    <tr><td style="padding:20px 0;border-top:1px solid #E4E0D6">
+      <div style="font:600 15px Inter,Helvetica,Arial,sans-serif;color:#14171B">${esc(m.name)} <span style="font:500 11px 'IBM Plex Mono',Menlo,monospace;color:#7A5A16;background:#F1E6CF;border-radius:999px;padding:2px 8px">MISSING</span></div>
+      <div style="font:400 14px/1.5 Inter,Helvetica,Arial,sans-serif;color:#5A5D61;margin-top:4px">${esc(m.why)}</div>
+      <div style="font:400 14px/1.6 Inter,Helvetica,Arial,sans-serif;color:#14171B;margin-top:10px;padding:12px 14px;background:#FFFFFF;border-left:3px solid #C9A86A;border-radius:8px">Add: ${esc(m.fix)}</div>
     </td></tr>`).join('');
+  const g = result.missing.length;
   return `<!doctype html><html><body style="margin:0;background:#F3F1EC">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F3F1EC"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
@@ -66,7 +72,7 @@ function renderHtml(result, url, filename) {
   <tr><td style="padding-top:24px;font:400 13px 'IBM Plex Mono',Menlo,monospace;color:#5A5D61">${esc(filename || 'Your contract')}</td></tr>
   <tr><td style="padding-top:8px;font:600 56px/1 Fraunces,Georgia,serif;color:${tone}">${result.risk}<span style="font-size:20px;color:#5A5D61">/100</span></td></tr>
   <tr><td style="padding-top:12px"><div style="height:12px;background:#E4E0D6;border-radius:6px"><div style="height:12px;width:${result.risk}%;background:${tone};border-radius:6px"></div></div></td></tr>
-  <tr><td style="padding:16px 0 8px;font:400 15px/1.5 Inter,Helvetica,Arial,sans-serif;color:#14171B">${result.traps.length ? `${result.traps.length} trap${result.traps.length > 1 ? 's' : ''} found. Safe rewrites below.` : 'No known traps found.'}</td></tr>
+  <tr><td style="padding:16px 0 8px;font:400 15px/1.5 Inter,Helvetica,Arial,sans-serif;color:#14171B">${result.traps.length ? `${result.traps.length} trap${result.traps.length > 1 ? 's' : ''} found.` : 'No known traps found.'}${g ? ` ${g} protection${g > 1 ? 's' : ''} missing.` : ''}${result.traps.length || g ? ' Safe rewrites below.' : ''}</td></tr>
   <tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table></td></tr>
   <tr><td style="padding-top:28px"><a href="${esc(url)}" style="display:inline-block;background:#14171B;color:#F3F1EC;font:600 15px Inter,Helvetica,Arial,sans-serif;text-decoration:none;padding:14px 24px;border-radius:999px">Open full scan</a></td></tr>
   <tr><td style="padding-top:28px;font:400 12px/1.5 Inter,Helvetica,Arial,sans-serif;color:#8A8C8F">Redline flags common contract risks. It is not legal advice.</td></tr>
@@ -76,7 +82,8 @@ function renderHtml(result, url, filename) {
 function renderText(result, url) {
   const lines = [`Redline: Risk ${result.risk}/100`, ''];
   for (const t of result.traps) lines.push(`${t.label}: ${t.why}`, `Safe rewrite: ${t.fix}`, '');
-  if (!result.traps.length) lines.push('No known traps found.', '');
+  for (const m of result.missing) lines.push(`Missing: ${m.name.replace(/^No /, '')}. ${m.why}`, `Add: ${m.fix}`, '');
+  if (!result.traps.length && !result.missing.length) lines.push('No known traps found.', '');
   lines.push(`Full scan: ${url}`, '', 'Redline flags common contract risks. It is not legal advice.');
   return lines.join('\n');
 }
