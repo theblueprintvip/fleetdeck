@@ -1,15 +1,15 @@
   // ---- Plans and payments (Stripe Checkout via the backend) ----
   const PRICE_TEXT = {
-    en: 'Scans are free: the score, every flag and the first safe rewrite, plus one full review a month. Another full review with every rewrite and a counter-offer is $9. Pro is $12 a month billed yearly ($144), or $19 month to month, for unlimited full reviews.',
-    es: 'El análisis es gratis: la puntuación, cada alerta y la primera redacción segura, más una revisión completa al mes. Cada revisión completa adicional, con todas las redacciones y una contraoferta, cuesta 9 $. Pro cuesta 12 $ al mes con pago anual (144 $) o 19 $ mes a mes, ilimitado.',
-    fr: 'L’analyse est gratuite : le score, chaque alerte et la première réécriture, plus une revue complète par mois. Chaque revue complète supplémentaire, avec toutes les réécritures et une contre-proposition, coûte 9 $. Pro : 12 $ par mois en paiement annuel (144 $) ou 19 $ au mois, en illimité.',
-    de: 'Der Scan ist kostenlos: Risikowert, jede Warnung und die erste sichere Formulierung, dazu eine vollständige Prüfung pro Monat. Jede weitere vollständige Prüfung mit allen Formulierungen und Gegenangebot kostet 9 $. Pro: 12 $ im Monat bei jährlicher Zahlung (144 $) oder 19 $ monatlich, unbegrenzt.',
-    pt: 'A análise é grátis: a nota, cada alerta e a primeira redação segura, mais uma revisão completa por mês. Cada revisão completa extra, com todas as redações e contraproposta, custa US$ 9. Pro: US$ 12 por mês no plano anual (US$ 144) ou US$ 19 mês a mês, ilimitado.',
-    it: 'L’analisi è gratuita: punteggio, ogni avviso e la prima riformulazione, più una revisione completa al mese. Ogni revisione completa in più, con tutte le riformulazioni e una controproposta, costa 9 $. Pro: 12 $ al mese con pagamento annuale (144 $) o 19 $ mese per mese, illimitato.',
-    nl: 'Scannen is gratis: de score, elke waarschuwing en de eerste veilige herformulering, plus één volledige review per maand. Elke extra volledige review met alle herformuleringen en een tegenvoorstel kost $9. Pro: $12 per maand bij jaarlijkse betaling ($144) of $19 per maand, onbeperkt.',
-    ar: 'الفحص مجاني: الدرجة وكل تنبيه وأول صياغة آمنة، مع مراجعة كاملة واحدة شهريًا. كل مراجعة كاملة إضافية مع كل الصياغات والعرض المضاد بـ 9 دولارات. Pro بـ 12 دولارًا شهريًا عند الدفع السنوي (144 دولارًا) أو 19 دولارًا شهريًا، بلا حدود.',
-    zh: '扫描免费：风险分、每个提示和第一条安全改写，另外每月一次免费完整审阅。之后每次完整审阅（全部改写和还价邮件）9 美元。Pro 按年付费每月 12 美元（144 美元/年），或按月 19 美元，不限次数。',
-    ja: 'スキャンは無料：スコア、すべての警告、最初の安全な書き換えに加え、毎月1回のフルレビュー。追加のフルレビュー（全書き換えと対案メール付き）は 9 ドル。Pro は年払いで月 12 ドル（年 144 ドル）、月払いなら 19 ドルで無制限。',
+    en: 'Redline is free to use: every scan, flag and safe rewrite, shown as a watermarked preview. A clean copy you can print, download or send is $1.99, or $4.99 for 3 and $12.99 for 10. Pro is $9.99 a month or $19.99 a year for unlimited clean copies.',
+    es: 'Redline es gratis: cada análisis, alerta y redacción segura, como vista previa con marca de agua. Una copia limpia para imprimir, descargar o enviar cuesta 1,99 $, o 4,99 $ por 3 y 12,99 $ por 10. Pro cuesta 9,99 $ al mes o 19,99 $ al año, con copias limpias ilimitadas.',
+    fr: 'Redline est gratuit : chaque analyse, alerte et réécriture, en aperçu filigrané. Une copie propre à imprimer, télécharger ou envoyer coûte 1,99 $, ou 4,99 $ les 3 et 12,99 $ les 10. Pro : 9,99 $ par mois ou 19,99 $ par an, copies propres illimitées.',
+    de: 'Redline ist kostenlos: jeder Scan, jede Warnung und jede sichere Formulierung als Vorschau mit Wasserzeichen. Eine saubere Kopie zum Drucken, Herunterladen oder Senden kostet 1,99 $, 3 Stück 4,99 $, 10 Stück 12,99 $. Pro: 9,99 $ im Monat oder 19,99 $ im Jahr, unbegrenzt saubere Kopien.',
+    pt: 'O Redline é grátis: cada análise, alerta e redação segura, como prévia com marca d’água. Uma cópia limpa para imprimir, baixar ou enviar custa US$ 1,99, ou US$ 4,99 por 3 e US$ 12,99 por 10. Pro: US$ 9,99 por mês ou US$ 19,99 por ano, cópias limpas ilimitadas.',
+    it: 'Redline è gratuito: ogni analisi, avviso e riformulazione, in anteprima con filigrana. Una copia pulita da stampare, scaricare o inviare costa 1,99 $, oppure 4,99 $ per 3 e 12,99 $ per 10. Pro: 9,99 $ al mese o 19,99 $ all’anno, copie pulite illimitate.',
+    nl: 'Redline is gratis: elke scan, waarschuwing en veilige herformulering, als voorbeeld met watermerk. Een schone kopie om te printen, downloaden of versturen kost $1,99, of $4,99 voor 3 en $12,99 voor 10. Pro: $9,99 per maand of $19,99 per jaar, onbeperkt schone kopieën.',
+    ar: 'Redline مجاني: كل فحص وتنبيه وصياغة آمنة كمعاينة بعلامة مائية. النسخة النظيفة للطباعة أو التنزيل أو الإرسال بـ 1.99 دولار، أو 4.99 لثلاث نسخ و12.99 لعشر. Pro بـ 9.99 دولار شهريًا أو 19.99 دولارًا سنويًا لنسخ نظيفة بلا حدود.',
+    zh: 'Redline 免费使用：每次扫描、每个提示和安全改写都以带水印的预览显示。可打印、下载或发送的干净版本每份 1.99 美元，3 份 4.99 美元，10 份 12.99 美元。Pro 每月 9.99 美元或每年 19.99 美元，干净版本不限次数。',
+    ja: 'Redline は無料：すべてのスキャン、警告、安全な書き換えを透かし入りプレビューで表示。印刷・ダウンロード・送信できるクリーン版は 1.99 ドル、3 件 4.99 ドル、10 件 12.99 ドル。Pro は月 9.99 ドルまたは年 19.99 ドルでクリーン版が無制限。',
   };
   Object.keys(PRICE_TEXT).forEach(k => { if (L[k]) L[k].price = PRICE_TEXT[k]; });
 
@@ -40,14 +40,15 @@
   async function unlockReview(d) {
     const cloud = window.RedlineCloud;
     if (!cloud || !cloud.user || !d.scan_id) {
-      showPlans('Sign in and pick a plan to unlock every safe rewrite and the counter-offer.');
+      showPlans('Sign in and pick a plan to get a clean copy you can print, download or send.');
       return;
     }
     try {
       const full = await cloud.unlock(d.scan_id);
+      await billingInit();
       renderCloud({ ...full, benchmarks: d.benchmarks, signed_in: true }, lastCloud.text, full.name || full.title || 'Contract');
     } catch (e) {
-      if (e && e.response && e.response.status === 402) showPlans('You’ve used this month’s free full review. Buy one for $9 or go Pro to unlock this one.');
+      if (e && e.response && e.response.status === 402) showPlans('You’re out of clean copies. Get one for $1.99, a pack, or go Pro.');
       else showPlans(errMsg(e));
     }
   }
@@ -61,7 +62,7 @@
       billingChecked = true;
       try {
         const r = await cloud.confirm(qs.get('session_id'));
-        showPlans(r.pro ? 'Welcome to Redline Pro. Every review is now unlocked.' : `Payment received. You have ${r.credits} full review${r.credits === 1 ? '' : 's'} to use.`);
+        showPlans(r.pro ? 'Welcome to Redline Pro. Every copy is now clean.' : `Payment received. You have ${r.credits} clean cop${r.credits === 1 ? 'y' : 'ies'} to use.`);
       } catch (e) {
         showPlans(errMsg(e));
       }
@@ -75,9 +76,10 @@
     }
     try {
       const b = await cloud.billing();
+      bill = b;
       const status = document.getElementById('planStatus');
       if (b.paywall && cloud.user) {
-        status.textContent = b.pro ? 'You’re on Redline Pro.' : `Full reviews left: ${b.credits + (b.free_left || 0)}${b.free_left ? ' (includes this month’s free one)' : ''}.`;
+        status.textContent = b.pro ? 'You’re on Redline Pro. Every copy is clean.' : `Clean copies left: ${b.credits}.`;
         status.hidden = false;
       } else {
         status.hidden = true;

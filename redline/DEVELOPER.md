@@ -34,7 +34,19 @@ Redline is an AI contract-review tool. It scans a contract for 14 common traps, 
 
 ## Pricing
 
-Free (unlimited scans plus 1 full review per calendar month), Single review $9, Pro $12/month billed yearly ($144) or $19 month to month. Products live in `appdeploy/backend/billing.ts`; the monthly free review is tracked in the `free_reviews` table (one row per account per month) and spent before any paid credit in `POST /api/scans/:id/unlock`. Plan cards are in `appdeploy/patches/apply2.py`, plan copy in 10 languages in `appdeploy/patches/billing-ui.js`.
+Using Redline is free: every scan, flag, safe rewrite and missing-protection check, shown as a watermarked preview. A clean copy of a review (no watermark; print, download, copy, counter-offer email) costs one credit: $1.99 for 1, $4.99 for 3, $12.99 for 10. Pro is $9.99 a month or $19.99 a year for unlimited clean copies. Products live in `appdeploy/backend/billing.ts`; a credit is spent in `POST /api/scans/:id/unlock`. Plan cards and plan copy (10 languages) are in `index.html`, mirrored in `appdeploy/patches/apply2.py` and `billing-ui.js`. Until `STRIPE_SECRET_KEY` is set, nothing is watermarked.
+
+### Free-preview protection
+
+The goal is to keep free users from copying Redline's work into ChatGPT or Claude. On a free result the page:
+
+- draws every safe rewrite onto a canvas with "REDLINE · FREE PREVIEW" across it, so the rewrite isn't selectable text;
+- tiles the same watermark over the whole result and turns off text selection;
+- replaces anything copied from the result with a note pointing back to Redline;
+- prints only a "get a clean copy" notice instead of the result;
+- hides download, print and counter-offer until a clean copy is bought.
+
+This stops casual copying and printing. It can't stop someone retyping the text, taking a screenshot for OCR, or reading the API response in developer tools; the rewrite text still reaches the browser so it can be drawn.
 
 ## Secrets
 

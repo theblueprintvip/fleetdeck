@@ -9,21 +9,33 @@ PLANS = '''          <p class="note" id="planNote" hidden></p>
             <div class="card plan">
               <h3>Free</h3>
               <div class="price">$0</div>
-              <ul><li>Unlimited scans: risk score and every flag</li><li>Plain-English explanations</li><li>One full review a month, every rewrite unlocked</li><li>Deadline timeline</li></ul>
+              <ul><li>Every scan, flag and risk score</li><li>Every safe rewrite, as a watermarked preview</li><li>The what&rsquo;s-missing check</li><li>Deadline timeline</li></ul>
               <a class="btn ghost" href="#scan">Start scanning</a>
             </div>
             <div class="card plan">
-              <h3>Single review</h3>
-              <div class="price">$9<small> one contract</small></div>
-              <ul><li>Every safe rewrite</li><li>Counter-offer email</li><li>Saved with deadline tracking</li></ul>
-              <button class="btn ghost" type="button" data-buy="single">Buy one review</button>
+              <h3>Clean copy</h3>
+              <div class="price">$1.99<small> one contract</small></div>
+              <ul><li>No watermark</li><li>Print, download or copy</li><li>Counter-offer email</li></ul>
+              <button class="btn ghost" type="button" data-buy="single">Buy one</button>
+            </div>
+            <div class="card plan">
+              <h3>3-Pack</h3>
+              <div class="price">$4.99<small> $1.66 each</small></div>
+              <ul><li>Three clean copies</li><li>A lease, an offer and a deal</li><li>Never expire</li></ul>
+              <button class="btn" type="button" data-buy="pack3">Get 3-Pack</button>
+            </div>
+            <div class="card plan">
+              <h3>10-Pack</h3>
+              <div class="price">$12.99<small> $1.30 each</small></div>
+              <ul><li>Ten clean copies</li><li>For agents, managers and freelancers</li><li>Never expire</li></ul>
+              <button class="btn ghost" type="button" data-buy="pack10">Get 10-Pack</button>
             </div>
             <div class="card plan pro">
               <h3>Pro</h3>
-              <div class="price">$12<small> /month, billed yearly</small></div>
-              <ul><li>Unlimited full reviews</li><li>Unlimited counter-offers</li><li>Contract wallet for every deadline</li><li>Or $19 month to month</li></ul>
-              <button class="btn light" type="button" data-buy="pro_year">Go Pro yearly ($144)</button>
-              <button class="btn ghost" type="button" data-buy="pro_month" style="color:var(--paper);border-color:#3A3F45">Monthly, $19</button>
+              <div class="price">$9.99<small> /month</small></div>
+              <ul><li>Unlimited clean copies</li><li>Unlimited counter-offers</li><li>Contract wallet for every deadline</li><li>Or $19.99 a year</li></ul>
+              <button class="btn light" type="button" data-buy="pro_year">Go Pro yearly ($19.99)</button>
+              <button class="btn ghost" type="button" data-buy="pro_month" style="color:var(--paper);border-color:#3A3F45">Monthly, $9.99</button>
             </div>
           </div>'''
 

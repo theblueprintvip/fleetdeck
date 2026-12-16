@@ -12,7 +12,7 @@ import {
   counterOfferPrompt,
 } from './engine';
 import type { RawReview, Review, Finding, KeyDate } from './engine';
-import { PRODUCTS, stripeKey, getEntitlement, isPro, createCheckout, confirmCheckout, spendCredit, spendFreeReview, freeReviewLeft, portalUrl, productList } from './billing';
+import { PRODUCTS, stripeKey, getEntitlement, isPro, createCheckout, confirmCheckout, spendCredit, portalUrl, productList } from './billing';
 import type { ProductKey } from './billing';
 
 const ANON_DAILY = 8;
@@ -119,11 +119,6 @@ async function access(userId: string | null) {
   return { paywall: true, pro: await isPro(uh, ent, key), key, credits: ent.credits, customer: ent.customer };
 }
 
-// Free tier: every flag and explanation, plus the first safe rewrite.
-function redact(findings: Finding[]) {
-  return findings.map((f, i) => (i === 0 ? f : { ...f, rewrite: '', locked: true }));
-}
-
 export const handler = router({
   'GET /api/_healthcheck': [async () => json({ message: 'Success' })],
 
@@ -189,7 +184,7 @@ export const handler = router({
 
     return json({
       ...review,
-      findings: locked ? redact(review.findings) : review.findings,
+      // Free users see everything as a watermarked, non-copyable preview (drawn by the page).
       locked,
       benchmarks: bench,
       scan_id: scanId,
@@ -252,7 +247,7 @@ export const handler = router({
     return json({ scans: items });
   }],
 
-  // Unlock a saved review: free for Pro, then the month's free review, then one paid credit.
+  // Unlock a clean copy of a saved review: free for Pro, otherwise one paid credit.
   'POST /api/scans/:id/unlock': [requireAuth(), async (ctx) => {
     const table = scansTable(ctx.user!.userId);
     const [scan] = await db.get<Record<string, unknown> & { unlocked?: boolean }>(table, [ctx.params.id], { consistent: true });
@@ -260,7 +255,7 @@ export const handler = router({
     const acc = await access(ctx.user!.userId);
     if (!scan.unlocked && acc.paywall && !acc.pro) {
       const uh = hash(ctx.user!.userId);
-      if (!(await spendFreeReview(uh, ctx.params.id)) && !(await spendCredit(uh))) return error('no_credits', 402);
+      if (!(await spendCredit(uh))) return error('no_credits', 402);
       await db.tx.update(table, [{ id: ctx.params.id, record: { unlocked: true } }], { patch: true });
     }
     return json({ ...scan, unlocked: true, locked: false, scan_id: ctx.params.id, signed_in: true });
@@ -269,8 +264,7 @@ export const handler = router({
   'GET /api/billing': [async (ctx) => {
     const user = await auth.getUser(ctx.event);
     const acc = await access(user ? user.userId : null);
-    const free_left = acc.paywall && user && !acc.pro ? await freeReviewLeft(hash(user.userId)) : 0;
-    return json({ paywall: acc.paywall, pro: acc.paywall ? acc.pro : false, credits: acc.credits, free_left, can_manage: !!acc.customer, products: productList() });
+    return json({ paywall: acc.paywall, pro: acc.paywall ? acc.pro : false, credits: acc.credits, can_manage: !!acc.customer, products: productList() });
   }],
 
   'POST /api/billing/checkout': [requireAuth(), async (ctx) => {
