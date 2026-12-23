@@ -1,0 +1,8 @@
+# Only the website, PWA files and SMS/email functions go to Vercel.
+appdeploy/
+extension/
+store/
+mcp-server/
+scripts/
+test/
+DEVELOPER.md
