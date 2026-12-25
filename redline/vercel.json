@@ -6,16 +6,20 @@
   "outputDirectory": ".",
   "rewrites": [
     {
+      "source": "/icons/:file*",
+      "destination": "/public/icons/:file*"
+    },
+    {
+      "source": "/resources/:file*",
+      "destination": "/public/resources/:file*"
+    },
+    {
       "source": "/manifest.json",
       "destination": "/public/manifest.json"
     },
     {
       "source": "/sw.js",
       "destination": "/public/sw.js"
-    },
-    {
-      "source": "/tila_final_sparkle_brown_eyes.png",
-      "destination": "/public/tila_final_sparkle_brown_eyes.png"
     },
     {
       "source": "/scan",

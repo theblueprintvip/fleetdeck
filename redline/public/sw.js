@@ -1,9 +1,9 @@
 // Redline service worker: offline shell, Share sheet target, file launch.
-const VERSION = 'redline-v27-2';
+const VERSION = 'redline-v27-3';
 const SHELL = [
   '/',
   '/manifest.json',
-  '/tila_final_sparkle_brown_eyes.png',
+  '/resources/tila.png',
   '/icons/redline-icon-192.png',
 ];
 const SHARE_CACHE = 'redline-share';
